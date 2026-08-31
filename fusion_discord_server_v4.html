@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUSION SERVER | السيرفر الرسمي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Plus+Jakarta+Sans:wght@400;600;800&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0507;
+            --bg-secondary: #160a10;
+            --bg-card: rgba(26, 12, 19, 0.7);
+            --border-color: rgba(230, 46, 92, 0.2);
+            --text-primary: #f5f0f3;
+            --text-secondary: #c4b5bc;
+            --accent-glow: #e62e5c;
+            --accent-gradient: linear-gradient(135deg, #ff2a6d 0%, #990033 100%);
+            --accent-subtle: rgba(230, 46, 92, 0.15);
+            --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            --header-bg: rgba(10, 5, 7, 0.85);
+            --discord-btn: #5865F2;
+            --discord-btn-hover: #4752C4;
+            --bot-gradient: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            --transition-speed: 0.3s;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #fcf6f8;
+            --bg-secondary: #f4e8ed;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(180, 20, 60, 0.15);
+            --text-primary: #1f0a12;
+            --text-secondary: #5c424e;
+            --accent-glow: #d61c4e;
+            --accent-gradient: linear-gradient(135deg, #e62e5c 0%, #800026 100%);
+            --accent-subtle: rgba(214, 28, 78, 0.08);
+            --card-shadow: 0 10px 30px rgba(180, 20, 60, 0.08);
+            --header-bg: rgba(252, 246, 248, 0.88);
+            --bot-gradient: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color var(--transition-speed), border-color var(--transition-speed), color var(--transition-speed);
+        }
+
+        body {
+            font-family: 'Cairo', 'Rubik', 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Ambient Glow Background */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.35;
+        }
+        .glow-1 {
+            top: -10%;
+            right: -5%;
+            width: 500px;
+            height: 500px;
+            background: #ff1a53;
+        }
+        .glow-2 {
+            bottom: -10%;
+            left: -5%;
+            width: 600px;
+            height: 600px;
+            background: #660022;
+        }
+
+        /* Header Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: var(--header-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        .logo-img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-glow);
+            box-shadow: 0 0 15px rgba(230, 46, 92, 0.4);
+            object-fit: cover;
+        }
+        .brand-text {
+            font-weight: 900;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Language Selector & Theme Toggle */
+        .select-wrapper {
+            position: relative;
+        }
+        select.lang-select {
+            appearance: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px 8px 36px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        [dir="ltr"] select.lang-select {
+            padding: 8px 36px 8px 16px;
+        }
+
+        .theme-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .theme-btn:hover {
+            transform: scale(1.05);
+            border-color: var(--accent-glow);
+        }
+
+        .lang-banner {
+            background: var(--accent-subtle);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-glow);
+            margin-top: 73px;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 90px 20px 60px;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--accent-glow);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 5px rgba(230, 46, 92, 0.2); }
+            100% { box-shadow: 0 0 20px rgba(230, 46, 92, 0.6); }
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            background: linear-gradient(180deg, var(--text-primary) 30%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 36px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Discord Button CTA */
+        .cta-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .discord-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background-color: var(--discord-btn);
+            color: #ffffff;
+            font-size: 1.25rem;
+            font-weight: 800;
+            padding: 16px 36px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 10px 25px rgba(88, 101, 242, 0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 100%;
+            max-width: 360px;
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .discord-btn:hover {
+            background-color: var(--discord-btn-hover);
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(88, 101, 242, 0.6);
+            animation-play-state: paused;
+        }
+        
+        .discord-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: currentColor;
+        }
+
+        .invite-link-hint {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: monospace;
+            opacity: 0.8;
+        }
+
+        /* Main Content Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60%;
+            height: 4px;
+            background: var(--accent-gradient);
+            margin: 8px auto 0;
+            border-radius: 2px;
+        }
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Features Grid */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 28px;
+            backdrop-filter: blur(12px);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent-glow);
+        }
+        .card-icon {
+            width: 54px;
+            height: 54px;
+            background: var(--accent-subtle);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: var(--accent-glow);
+        }
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .card-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Events Timeline Showcase */
+        .events-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 36px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 60px;
+        }
+
+        .events-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(230, 46, 92, 0.4);
+        }
+
+        .event-content-box {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .event-content-box.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .event-details {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--bg-secondary);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+        .event-badge {
+            background: var(--accent-gradient);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            white-space: nowrap;
+        }
+
+        /* Premium Bots Bottom Section (NEW DESIGN) */
+        .bots-management-section {
+            display: flex;
+            justify-content: center;
+            margin: 20px auto 80px;
+            padding: 0 20px;
+        }
+
+        .premium-bot-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-secondary);
+            border: 2px solid;
+            border-image: var(--bot-gradient) 1;
+            padding: 24px 36px;
+            border-radius: 20px; /* Note: border-image disables border-radius in some browsers, so we use a wrapper or trick. Better trick below. */
+            
+            /* Fallback for border-radius with gradient border */
+            position: relative;
+            background-clip: padding-box;
+            border: 2px solid transparent;
+            border-radius: 24px;
+            text-decoration: none;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1;
+        }
+        
+        .premium-bot-btn::before {
+            content: '';
+            position: absolute;
+            top: -2px; right: -2px; bottom: -2px; left: -2px;
+            background: var(--bot-gradient);
+            z-index: -1;
+            border-radius: 24px;
+        }
+        
+        .premium-bot-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background: var(--bg-card);
+            z-index: -1;
+            border-radius: 22px;
+            backdrop-filter: blur(10px);
+        }
+
+        .premium-bot-btn:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(255, 165, 0, 0.2);
+        }
+
+        .bot-btn-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .bot-icon-large {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+            animation: wiggle 3s infinite ease-in-out;
+        }
+        
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        .bot-btn-text h3 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .bot-btn-text p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .arrow-icon {
+            font-size: 1.5rem;
+            color: #FFD700;
+            transition: transform 0.3s ease;
+        }
+        
+        [dir="rtl"] .premium-bot-btn:hover .arrow-icon {
+            transform: translateX(-10px);
+        }
+        [dir="ltr"] .premium-bot-btn:hover .arrow-icon {
+            transform: translateX(10px);
+        }
+        
+        [dir="rtl"] .arrow-icon { transform: rotate(180deg); } /* Adjust arrow for Arabic */
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 30px 20px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-top: 40px;
+        }
+        .footer-admins {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 6px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.1rem;
+            }
+            .hero-description {
+                font-size: 1rem;
+            }
+            .event-details {
+                flex-direction: column;
+                text-align: center;
+            }
+            .premium-bot-btn {
+                flex-direction: column;
+                text-align: center;
+                padding: 24px 20px;
+            }
+            .bot-btn-content {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .arrow-icon {
+                margin-top: 16px;
+                transform: rotate(90deg) !important;
+            }
+            .premium-bot-btn:hover .arrow-icon {
+                transform: translateY(5px) rotate(90deg) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Glow BG -->
+    <div class="ambient-bg">
+        <div class="glow-orb glow-1"></div>
+        <div class="glow-orb glow-2"></div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="brand-logo">
+                <img src="image.png" alt="Fusion Logo" class="logo-img" onerror="this.onerror=null; this.src='https://via.placeholder.com/48/8b0020/ffffff?text=F';">
+                <span class="brand-text">FUSION</span>
+            </a>
+
+            <div class="nav-actions">
+                <div class="select-wrapper">
+                    <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+                        <option value="ar">العربية العراقية 🇮🇶</option>
+                        <option value="en">English 🇬🇧</option>
+                        <option value="he">עברית 🇮🇱</option>
+                    </select>
+                </div>
+                <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="تغيير الوضع">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Language Detection Banner -->
+    <div class="lang-banner" id="langBanner">
+        ⚡ تم كشف لغة النظام تلقائياً وترجمة الموقع!
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-badge" id="heroBadge">🔥 السيرفر الأقوى والأنشط 2026</div>
+        <h1 class="hero-title" id="heroTitle">شنو منتظر؟ ادخل هسه!</h1>
+        <p class="hero-description" id="heroDesc">
+            أهلاً بيك بسيرفر <b>FUSION</b>! بيتنا الثاني على الديسكورد. إذا تدور على لمّة حلوة، شات متفاعل ما يهدأ 24/7، وناس تفهم ذوقك وتشاركك ألعابك واهتماماتك بالتحشيش والفعاليات... فمكانك الصحيح هنا ويا بنا! جمعنالك كلشي بتحبه بمكان واحد.
+        </p>
+
+        <div class="cta-container">
+            <!-- Discord Invite Link -->
+            <a href="https://discord.gg/CDqgnp4TW4" target="_blank" class="discord-btn" id="joinBtn">
+                <svg viewBox="0 0 127.14 96.36">
+                    <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0, -3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1,105.25,105.25,0,0,0,32.19-16.14c2.64-27.38-4.51-51.11-21.6-72.15ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.92,53.87,53,48.74,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.92,96.1,53,91,65.69,84.69,65.69Z"/>
+                </svg>
+                <span id="joinBtnText">انضم لسيرفر ديسكورد الآن</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Main Features & Details -->
+    <div class="main-container">
+
+        <div class="section-header">
+            <h2 class="section-title" id="secTitle1">شنو يشمل السيرفر؟</h2>
+            <p class="section-subtitle" id="secSub1">كلشي تحتاجه حتى تونس وقتك وتعيش أفضل أجواء ديسكورد</p>
+        </div>
+
+        <div class="grid-cards">
+            <!-- Feature 1 -->
+            <div class="card">
+                <div class="card-icon">💬</div>
+                <h3 class="card-title" id="card1Title">شات متفاعل وناس نفس ذوقك</h3>
+                <p class="card-desc" id="card1Desc">شات ما يهدأ على مدار الساعة! راح تلقى ناس طيبة ورهيبة تشبه ذوقك بكل الميادين؛ ألعاب، سينما، برمجة، وسوالف وتحشيش.</p>
+            </div>
+            <!-- Feature 2 -->
+            <div class="card">
+                <div class="card-icon">🎉</div>
+                <h3 class="card-title" id="card2Title">فعاليات مستمرة</h3>
+                <p class="card-desc" id="card2Desc">جدول فعاليات غير شكل؛ مسابقات صوتية، ألعاب خفيفة، سهرات سينمائية، وتحديات تفاعلية يومية وأسبوعية.</p>
+            </div>
+            <!-- Feature 3 -->
+            <div class="card">
+                <div class="card-icon">🏆</div>
+                <h3 class="card-title" id="card3Title">بطولات وجوائز Nitro</h3>
+                <p class="card-desc" id="card3Desc">بطولات ألعاب دورية ومسابقات أسبوعية وشهرية مع توزيع جوائز اشتراكات Discord Nitro ورتب خاصة للمتفوقين.</p>
+            </div>
+            <!-- Feature 4 -->
+            <div class="card">
+                <div class="card-icon">🤖</div>
+                <h3 class="card-title" id="card4Title">بوتات ونظام رتب متطور</h3>
+                <p class="card-desc" id="card4Desc">بوتات ألعاب وحماية خاصة، رومات صوتية تلقائية (Auto-Voice)، ونظام تلفيل ورتب ينطيك ميزات حصرية كولما تفاعلت.</p>
+            </div>
+        </div>
+
+        <!-- Timeline Events -->
+        <div class="section-header">
+            <h2 class="section-title" id="secTitle2">جدول الفعاليات</h2>
+            <p class="section-subtitle" id="secSub2">شنو نلعب ونسوي بـ FUSION؟</p>
+        </div>
+
+        <div class="events-container">
+            <div class="events-tabs">
+                <button class="tab-btn active" onclick="showTab('daily', this)" id="tabDailyBtn">فعاليات يومية</button>
+                <button class="tab-btn" onclick="showTab('weekly', this)" id="tabWeeklyBtn">مسابقات أسبوعية</button>
+                <button class="tab-btn" onclick="showTab('monthly', this)" id="tabMonthlyBtn">مفاجآت شهرية</button>
+            </div>
+
+            <!-- Daily Content -->
+            <div class="event-content-box active" id="dailyContent">
+                <div class="event-details">
+                    <div class="event-badge" id="dailyBadge">سهرات يومية 24/7</div>
+                    <p id="dailyText">رومات صوتية مفتوحة، فعاليات ألعاب جماعية (Roblox, Among Us, Skribbl), وسوالف وتحشيش مباشر بالشات الصوتي بدون ملل.</p>
+                </div>
+            </div>
+
+            <!-- Weekly Content -->
+            <div class="event-content-box" id="weeklyContent">
+                <div class="event-details">
+                    <div class="event-badge" id="weeklyBadge">بطولات وتحديات</div>
+                    <p id="weeklyText">مسابقات طرب، بطولات ألعاب تنافسية (GTA V, Minecraft, Valorant)، وتوزيع جوائز Nitro ورتب مميزة للمتفاعلين الأسبوعيين.</p>
+                </div>
+            </div>
+
+            <!-- Monthly Content -->
+            <div class="event-content-box" id="monthlyContent">
+                <div class="event-details">
+                    <div class="event-badge" id="monthlyBadge">مهرجانات وسحوبات</div>
+                    <p id="monthlyText">مهرجان FUSION الشهري الكبير، سحوبات ضخمة على نيترو وهدايا حصرية، وتتويج أفضل الأعضاء والمصممين بالسيرفر.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bot Management Dedicated Section -->
+        <div class="bots-management-section">
+            <!-- حط رابط البوتات هنا بدل علامة # بالأسفل -->
+            <a href="https://fusion.lykoi-ling.ts.net/" target="_blank" class="premium-bot-btn">
+                <div class="bot-btn-content">
+                    <span class="bot-icon-large">🤖</span>
+                    <div class="bot-btn-text">
+                        <h3 id="botAdminTitle">إدارة البوتات الشرائية</h3>
+                        <p id="botAdminSub">اضغط هنا للتحكم باشتراكات البوتات المدفوعة والخاصة بالسيرفر</p>
+                    </div>
+                </div>
+                <span class="arrow-icon">➔</span>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p id="copyText">جميع الحقوق محفوظة بواسطة Fusion store © 2026</p>
+        <p class="footer-admins" id="adminText">المشرفين ابو نادر و حماده المحترمين</p>
+    </footer>
+
+    <!-- JavaScript Script -->
+    <script>
+        // Dictionary for Translations
+        const translations = {
+            ar: {
+                dir: "rtl",
+                botAdminTitle: "إدارة البوتات الشرائية",
+                botAdminSub: "اضغط هنا للتحكم باشتراكات البوتات المدفوعة والخاصة بالسيرفر",
+                heroBadge: "🔥 السيرفر الأقوى والأنشط 2026",
+                heroTitle: "شنو منتظر؟ ادخل هسه!",
+                heroDesc: "أهلاً بيك بسيرفر <b>FUSION</b>! بيتنا الثاني على الديسكورد. إذا تدور على لمّة حلوة، شات متفاعل ما يهدأ 24/7، وناس تفهم ذوقك وتشاركك ألعابك واهتماماتك بالتحشيش والفعاليات... فمكانك الصحيح هنا ويا بنا! جمعنالك كلشي بتحبه بمكان واحد.",
+                joinBtnText: "انضم لسيرفر ديسكورد الآن",
+                secTitle1: "شنو يشمل السيرفر؟",
+                secSub1: "كلشي تحتاجه حتى تونس وقتك وتعيش أفضل أجواء ديسكورد",
+                card1Title: "شات متفاعل وناس نفس ذوقك",
+                card1Desc: "شات ما يهدأ على مدار الساعة! راح تلقى ناس طيبة ورهيبة تشبه ذوقك بكل الميادين؛ ألعاب، سينما، برمجة، وسوالف وتحشيش.",
+                card2Title: "فعاليات مستمرة",
+                card2Desc: "جدول فعاليات غير شكل؛ مسابقات صوتية، ألعاب خفيفة، سهرات سينمائية، وتحديات تفاعلية يومية وأسبوعية.",
+                card3Title: "بطولات وجوائز Nitro",
+                card3Desc: "بطولات ألعاب دورية ومسابقات أسبوعية وشهرية مع توزيع جوائز اشتراكات Discord Nitro ورتب خاصة للمتفوقين.",
+                card4Title: "بوتات ونظام رتب متطور",
+                card4Desc: "بوتات ألعاب وحماية خاصة، رومات صوتية تلقائية (Auto-Voice)، ونظام تلفيل ورتب ينطيك ميزات حصرية كولما تفاعلت.",
+                secTitle2: "جدول الفعاليات",
+                secSub2: "شنو نلعب ونسوي بـ FUSION؟",
+                tabDailyBtn: "فعاليات يومية",
+                tabWeeklyBtn: "مسابقات أسبوعية",
+                tabMonthlyBtn: "مفاجآت شهرية",
+                dailyBadge: "سهرات يومية 24/7",
+                dailyText: "رومات صوتية مفتوحة، فعاليات ألعاب جماعية (Roblox, Among Us, Skribbl), وسوالف وتحشيش مباشر بالشات الصوتي بدون ملل.",
+                weeklyBadge: "بطولات وتحديات",
+                weeklyText: "مسابقات طرب، بطولات ألعاب تنافسية (GTA V, Minecraft, Valorant)، وتوزيع جوائز Nitro ورتب مميزة للمتفاعلين الأسبوعيين.",
+                monthlyBadge: "مهرجانات وسحوبات",
+                monthlyText: "مهرجان FUSION الشهري الكبير، سحوبات ضخمة على نيترو وهدايا حصرية، وتتويج أفضل الأعضاء والمصممين بالسيرفر.",
+                copyText: "جميع الحقوق محفوظة بواسطة Fusion store © 2026",
+                adminText: "المشرفين ابو نادر و حماده المحترمين",
+                bannerMsg: "⚡ تم كشف لغة الجهاز تلقائياً: العربية العراقية!"
+            },
+            en: {
+                dir: "ltr",
+                botAdminTitle: "Premium Bots Management",
+                botAdminSub: "Click here to manage your paid bot subscriptions and server features",
+                heroBadge: "🔥 The Top & Most Active Server 2026",
+                heroTitle: "What are you waiting for? Join Now!",
+                heroDesc: "Welcome to <b>FUSION Server</b>! Our second home on Discord. If you are looking for great vibes, a active 24/7 chat, and awesome people who match your gaming and music taste... you are in the right place! Everything you love in one server.",
+                joinBtnText: "Join Discord Server Now",
+                secTitle1: "What does FUSION offer?",
+                secSub1: "Everything you need to enjoy your time to the fullest",
+                card1Title: "Active Chat & Like-minded People",
+                card1Desc: "Non-stop active chat 24/7! Meet friendly members who share your passion in gaming, tech, movies, and everyday banter.",
+                card2Title: "Non-stop Events",
+                card2Desc: "Awesome schedule with voice quizzes, casual gaming nights, movie sessions, and daily & weekly interactive challenges.",
+                card3Title: "Tournaments & Nitro Rewards",
+                card3Desc: "Regular gaming tournaments, weekly competitions, Discord Nitro giveaways, and custom server roles.",
+                card4Title: "Custom Bots & Advanced Roles",
+                card4Desc: "Custom gaming & security bots, dynamic Auto-Voice rooms, and a rewarding leveling system with exclusive perks.",
+                secTitle2: "Events Schedule",
+                secSub2: "What we play & do at FUSION?",
+                tabDailyBtn: "Daily Events",
+                tabWeeklyBtn: "Weekly Contests",
+                tabMonthlyBtn: "Monthly Specials",
+                dailyBadge: "Daily Hangouts 24/7",
+                dailyText: "Open voice channels, party minigames (Roblox, Among Us, Skribbl), and live voice chat banter without boredom.",
+                weeklyBadge: "Tournaments & Challenges",
+                weeklyText: "Music events, gaming tournaments (GTA V, Minecraft, Valorant), and Discord Nitro prize distributions.",
+                monthlyBadge: "Festivals & Giveaways",
+                monthlyText: "Major monthly FUSION festival, huge Nitro draws, exclusive gifts, and top member crownings.",
+                copyText: "All rights reserved by Fusion store © 2026",
+                adminText: "Respected Admins: Abu Nader & Hamada",
+                bannerMsg: "⚡ Device language detected automatically: English!"
+            },
+            he: {
+                dir: "rtl",
+                botAdminTitle: "ניהול בוטים בתשלום",
+                botAdminSub: "לחץ כאן כדי לנהל את מנויי הבוטים והתכונות המיוחדות של השרת",
+                heroBadge: "🔥 השרת המוביל והפעיל ביותר 2026",
+                heroTitle: "למה אתה מחכה? הצטרף עכשיו!",
+                heroDesc: "ברוכים הבאים לשרת <b>FUSION</b>! הבית השני שלנו בדיסקורד. אם אתה מחפש אווירה מעולה, צ'אט פעיל 24/7 ואנשים בראש שלך שמשתפים את תחומי העניין שלך... זה המקום בשבילך!",
+                joinBtnText: "הצטרף לשרת הדיסקורד עכשיו",
+                secTitle1: "מה כולל שרת FUSION?",
+                secSub1: "כל מה שאתה צריך כדי ליהנות מהזמן שלך על הצד הטוב ביותר",
+                card1Title: "צ'אט פעיל ואנשים בראש שלך",
+                card1Desc: "צ'אט פעיל 24/7 ללא הפסקה! פגוש חברים שמשתפים את התשוקה שלך לגיימינג, מוזיקה ושיחות.",
+                card2Title: "אירועים מתמשכים",
+                card2Desc: "לוח אירועים מגוון; חידונים קוליים, ערבי גיימינג, צפייה בסרטים ואתגרים יומיים ושבועיים.",
+                card3Title: "טורנירים ופרסי ניטרו",
+                card3Desc: "טורנירי גיימינג קבועים, תחרות שבועית, הגרלות Discord Nitro ותפקידים מיוחדים למשתתפים.",
+                card4Title: "בוטים מתקדמים ומערכת דרגות",
+                card4Desc: "בוטים מותאמים אישית, חדרים קוליים אוטומטיים ומערכת דרגות שמעניקה הטבות בלעדיות.",
+                secTitle2: "לוח אירועים",
+                secSub2: "מה עושים ב-FUSION?",
+                tabDailyBtn: "אירועים יומיים",
+                tabWeeklyBtn: "תחרויות שבועיות",
+                tabMonthlyBtn: "הפתעות חודשיות",
+                dailyBadge: "מפגשים יומיים 24/7",
+                dailyText: "חדרים קוליים פתוחים, משחקי חברה קלילים (Roblox, Among Us, Skribbl) ושיחות חיות בכיף.",
+                weeklyBadge: "טורנירים ואתגרים",
+                weeklyText: "אירועי מוזיקה, טורנירי גיימינג תחרותיים (GTA V, Minecraft, Valorant) ופרסי ניטרו שבועיים.",
+                monthlyBadge: "פסטיבלים והגרלות",
+                monthlyText: "פסטיבל FUSION החודשי הגדול, הגרלות ניטרו ענקיות, מתנות בלעדיות והכתרת חברים מובילים.",
+                copyText: "כל הזכויות שמורות ל-Fusion store © 2026",
+                adminText: "המנהלים המוערכים: אבו נאدر וחמאדה",
+                bannerMsg: "⚡ שפת המכשיר זוהתה באופן אוטומטי: עברית!"
+            }
+        };
+
+        // Theme Switcher
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            document.getElementById('themeBtn').textContent = newTheme === 'dark' ? '🌙' : '☀️';
+        }
+
+        // Change Language Function
+        function changeLanguage(langKey) {
+            const langData = translations[langKey] || translations['ar'];
+            
+            document.documentElement.setAttribute('dir', langData.dir);
+            document.documentElement.setAttribute('lang', langKey);
+
+            document.getElementById('botAdminTitle').textContent = langData.botAdminTitle;
+            document.getElementById('botAdminSub').textContent = langData.botAdminSub;
+
+            document.getElementById('heroBadge').textContent = langData.heroBadge;
+            document.getElementById('heroTitle').textContent = langData.heroTitle;
+            document.getElementById('heroDesc').innerHTML = langData.heroDesc;
+            document.getElementById('joinBtnText').textContent = langData.joinBtnText;
+
+            document.getElementById('secTitle1').textContent = langData.secTitle1;
+            document.getElementById('secSub1').textContent = langData.secSub1;
+            document.getElementById('card1Title').textContent = langData.card1Title;
+            document.getElementById('card1Desc').textContent = langData.card1Desc;
+            document.getElementById('card2Title').textContent = langData.card2Title;
+            document.getElementById('card2Desc').textContent = langData.card2Desc;
+            document.getElementById('card3Title').textContent = langData.card3Title;
+            document.getElementById('card3Desc').textContent = langData.card3Desc;
+            document.getElementById('card4Title').textContent = langData.card4Title;
+            document.getElementById('card4Desc').textContent = langData.card4Desc;
+
+            document.getElementById('secTitle2').textContent = langData.secTitle2;
+            document.getElementById('secSub2').textContent = langData.secSub2;
+
+            document.getElementById('tabDailyBtn').textContent = langData.tabDailyBtn;
+            document.getElementById('tabWeeklyBtn').textContent = langData.tabWeeklyBtn;
+            document.getElementById('tabMonthlyBtn').textContent = langData.tabMonthlyBtn;
+
+            document.getElementById('dailyBadge').textContent = langData.dailyBadge;
+            document.getElementById('dailyText').textContent = langData.dailyText;
+            document.getElementById('weeklyBadge').textContent = langData.weeklyBadge;
+            document.getElementById('weeklyText').textContent = langData.weeklyText;
+            document.getElementById('monthlyBadge').textContent = langData.monthlyBadge;
+            document.getElementById('monthlyText').textContent = langData.monthlyText;
+
+            document.getElementById('copyText').textContent = langData.copyText;
+            document.getElementById('adminText').textContent = langData.adminText;
+            document.getElementById('langBanner').textContent = langData.bannerMsg;
+
+            document.getElementById('langSelect').value = langKey;
+        }
+
+        // Tab Switching for Events
+        function showTab(tabName, btnElement) {
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            const contents = document.querySelectorAll('.event-content-box');
+            contents.forEach(content => content.classList.remove('active'));
+
+            if(tabName === 'daily') document.getElementById('dailyContent').classList.add('active');
+            if(tabName === 'weekly') document.getElementById('weeklyContent').classList.add('active');
+            if(tabName === 'monthly') document.getElementById('monthlyContent').classList.add('active');
+        }
+
+        // Auto Device Language Detection
+        window.addEventListener('DOMContentLoaded', () => {
+            const userLang = (navigator.language || navigator.userLanguage || 'ar').toLowerCase();
+            let selectedLang = 'ar';
+
+            if (userLang.startsWith('he')) {
+                selectedLang = 'he';
+            } else if (userLang.startsWith('en')) {
+                selectedLang = 'en';
+            } else {
+                selectedLang = 'ar';
+            }
+
+            changeLanguage(selectedLang);
+        });
+    </script>
+</body>
+</html>
